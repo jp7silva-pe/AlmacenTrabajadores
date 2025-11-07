@@ -1,0 +1,147 @@
+﻿@{
+    ViewData["Title"] = "Trabajadores";
+}
+<link rel="stylesheet" href="~/css/site.css" />
+
+<div class="container py-4">
+    <h2>Trabajadores</h2>
+
+    <div class="mb-3 d-flex justify-content-between align-items-center">
+        <button id="btnNuevo" class="btn btn-success">Nuevo <span>+</span></button>
+
+        <div class="d-flex gap-2">
+            <select id="filterSexo" class="form-select w-auto">
+                <option value="">Todos</option>
+                <option value="M">Masculino</option>
+                <option value="F">Femenino</option>
+            </select>
+            <button id="btnFiltrar" class="btn btn-primary">Buscar</button>
+        </div>
+    </div>
+
+    <div id="listContainer"></div>
+</div>
+
+<div id="modalPlaceholder"></div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(function () {
+          function loadList() {
+            const sexo = $('#filterSexo').val();
+            $.get('@Url.Action("List", "Trabajadores")', { sexo }, function(html) {
+              $('#listContainer').html(html);
+            });
+          }
+          loadList();
+
+          $('#btnFiltrar').click(loadList);
+
+          $('#btnNuevo').click(function(){
+              $.get('@Url.Action("CrearOEditar", "Trabajadores")', function (html) {
+              $('#modalPlaceholder').html(html);
+              var modal = new bootstrap.Modal(document.getElementById('crearEditModal'));
+              modal.show();
+            });
+          });
+
+          $('#listContainer').on('click', '.btn-edit', function(){
+            const id = $(this).data('id');
+                $.get('@Url.Action("CrearOEditar", "Trabajadores")', { id }, function (html) {
+              $('#modalPlaceholder').html(html);
+              var modal = new bootstrap.Modal(document.getElementById('crearEditModal'));
+              modal.show();
+            });
+          });
+
+          $('#listContainer').on('click', '.btn-delete', function(){
+                const id = $(this).data('id');
+
+                Swal.fire({
+                    title: '¿Está seguro de eliminar el registro?',
+                    text: 'Esta acción no se puede deshacer.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("Eliminar", "Trabajadores")',
+                            type: 'POST',
+                            data: { id: id },
+                            success: function (res) {
+                                if (res.success) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Eliminado',
+                                        text: res.message || 'Trabajador eliminado correctamente.',
+                                        timer: 2500,
+                                        showConfirmButton: false
+                                    });
+                                    loadList(); // recarga la lista sin refrescar la página
+                                } else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error',
+                                        text: res.message || 'No se pudo eliminar el registro.'
+                                    });
+                                }
+                            },
+                            error: function (xhr, status, error) {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error inesperado',
+                                    text: error || 'Ocurrió un error al intentar eliminar.'
+                                });
+                            }
+                        });
+                    }
+                });
+          });
+
+          $('#modalPlaceholder').on('submit', '#formTrabajador', function(e){
+            e.preventDefault();
+            var form = $(this)[0];
+            var data = new FormData(form);
+            $.ajax({
+              url: '@Url.Action("Guardar", "Trabajadores")',
+              type: 'POST',
+              data: data,
+              processData: false,
+              contentType: false,
+                    success: function (resp) {
+                        if (resp.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Éxito',
+                                text: resp.message
+                            });
+                            var modalEl = document.getElementById('crearEditModal');
+                            var modal = bootstrap.Modal.getInstance(modalEl);
+                            modal.hide();
+                            loadList();
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: resp.message
+                            });
+                        }
+                    },
+                    error: function (xhr) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error inesperado',
+                            text: 'No se pudo completar la operación.'
+                        });
+                    }
+            });
+          });
+        });
+    </script>
+}
+

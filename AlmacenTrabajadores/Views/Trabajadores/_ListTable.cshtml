@@ -1,0 +1,40 @@
+﻿@model IEnumerable<AlmacenTrabajadores.Entities.Trabajador>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Apellidos y Nombres</th>
+            <th>Tipo Documento</th>
+            <th>Documento</th>
+            <th>Sexo</th>
+            <th>Fecha Nac.</th>
+            <th>Foto</th>
+            <th>Dirección</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var t in Model)
+        {
+            var rowClass = t.Sexo == "M" ? "row-masculino" : "row-femenino";
+            <tr class="@rowClass">
+                <td>@(t.Apellidos + ", " + t.Nombres)</td>
+                <td>@(t.TipoDocumento)</td>
+                <td>@(t.NumeroDocumento)</td>
+                <td>@(t.Sexo == "M" ? "Masculino" : "Femenino")</td>
+                <td>@(t.FechaNacimiento?.ToString("dd-MM-yyyy") ?? "")</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(t.Foto))
+                    {
+                        <img src="~/images/trabajadores/@t.Foto" style="width:48px;height:48px;object-fit:cover;border-radius:4px;" />
+                    }
+                </td>
+                <td>@t.Direccion</td>
+                <td>
+                    <button class="btn btn-sm btn-primary btn-edit" data-id="@t.Id" title="Editar"><i class="bi bi-pencil me-2"></i></button>
+                    <button class="btn btn-sm btn-danger btn-delete" data-id="@t.Id" title="Eliminar"><i class="bi bi-trash me-2"></i></button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

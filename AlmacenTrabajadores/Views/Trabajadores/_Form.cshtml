@@ -1,0 +1,76 @@
+﻿@model AlmacenTrabajadores.ViewModels.TrabajadorViewModel
+
+<div class="modal fade" id="crearEditModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formTrabajador" enctype="multipart/form-data" method="post" asp-action="Guardar" asp-controller="Trabajadores">
+        <div class="modal-header">
+          <h5 class="modal-title">@(@Model.Id == 0 ? "Nuevo Trabajador" : "Editar Trabajador")</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="Id" value="@Model.Id" />
+          <div class="row mb-2">
+               <div class="col">
+                       <label>Nombres</label>
+                       <input name="Nombres" class="form-control" value="@Model.Nombres" required />
+               </div>
+               <div class="col">
+                       <label>Apellidos</label>
+                       <input name="Apellidos" class="form-control" value="@Model.Apellidos" required />
+               </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col">
+              <label>Tipo Documento</label>
+               <select name="TipoDocumento" class="form-select"  value="@Model.TipoDocumento" required>
+                    <option value="DNI">DNI</option>
+                    <option value="PASAPORTE">PASAPORTE</option>
+                    <option value="OTRO">OTRO</option>
+               </select>
+            </div>
+            <div class="col">
+              <label>Número Documento</label>
+              <input name="NumeroDocumento" class="form-control" value="@Model.NumeroDocumento" required/>
+            </div>
+          </div>
+          <div class="row mb-2">
+               <div class="col">
+                   <label>Sexo</label>
+                   <select asp-for="Sexo" class="form-select" value="@Model.Sexo" required>
+                                <option value="">Seleccione...</option>
+                                <option value="M">Masculino</option>
+                                <option value="F">Femenino</option>
+                   </select>
+                   <span asp-validation-for="Sexo" class="text-danger"></span>
+               </div>
+               <div class="col">
+                   <label>Fecha Nacimiento</label>
+                   <input type="date" name="FechaNacimiento" required class="form-control" value="@(Model.FechaNacimiento?.ToString("yyyy-MM-dd") ?? "")" />
+               </div>
+          </div>
+          <div class="mb-2">
+            <label>Dirección</label>
+                        <input name="Direccion" class="form-control" value="@Model.Direccion" required />
+          </div>
+          <div class="mb-2">
+            <label>Foto (jpg/png)</label>
+            <input type="file" name="FotoFile" accept=".jpg,.jpeg,.png" class="form-control" />
+            <input type="hidden" name="Foto" value="@Model.Foto" />
+            @if (!string.IsNullOrEmpty(Model.Foto))
+            {
+                <div class="mt-2">
+                    <img src="~/images/trabajadores/@Model.Foto" style="width:96px;height:96px;object-fit:cover;border-radius:6px;" />
+                </div>
+            }
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
